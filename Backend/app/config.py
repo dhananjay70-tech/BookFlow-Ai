@@ -33,7 +33,10 @@ class Settings(BaseSettings):
     port: int = 8000
     log_level: str = "INFO"
 
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "https://bookflow-ai-phi.vercel.app"
+    )
 
     database_url: str = f"sqlite:///{(BACKEND_ROOT / 'bookflow.db').as_posix()}"
     upload_dir: str = "uploads"

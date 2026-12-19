@@ -2,6 +2,18 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## API configuration
+
+The frontend reads `VITE_API_URL` for API requests, file uploads/downloads, and job event streams. It defaults to `http://localhost:8000` for local development.
+
+For the Vercel production deployment, set this environment variable in **Project Settings → Environment Variables**:
+
+```env
+VITE_API_URL=https://bookflow-ai-ucxt.onrender.com
+```
+
+Apply it to the Production environment (and Preview if needed), then redeploy. On Render, set `CORS_ORIGINS` to include `https://bookflow-ai-phi.vercel.app` alongside any local development origins.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
