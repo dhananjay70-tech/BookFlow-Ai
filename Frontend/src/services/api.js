@@ -20,14 +20,24 @@ export function extractErrorMessage(error, fallback = 'Unexpected server error')
     }
     return JSON.stringify(detail);
   }
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    return `Request to ${API_BASE_URL} timed out.`;
+  }
   if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
-    return `Cannot reach backend server at ${API_BASE_URL}. Make sure FastAPI is running.`;
+    return `Cannot reach backend at ${API_BASE_URL}. Check the API URL, backend availability, and CORS configuration.`;
   }
   return error.message || fallback;
 }
 
 export async function checkHealth() {
   const { data } = await apiClient.get('/api/health');
+  if (
+    !data ||
+    !['ok', 'degraded'].includes(data.status) ||
+    typeof data.database_ok !== 'boolean'
+  ) {
+    throw new Error('Backend health endpoint returned an invalid response.');
+  }
   return data;
 }
 

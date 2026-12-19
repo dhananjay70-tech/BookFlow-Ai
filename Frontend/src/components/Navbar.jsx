@@ -9,7 +9,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import { checkHealth, listJobs } from '../services/api';
+import { checkHealth, extractErrorMessage, listJobs } from '../services/api';
 import { formatDateTime } from '../utils/formatters';
 
 export function Navbar({ variant = 'dashboard', onOpenMobileMenu }) {
@@ -26,8 +26,14 @@ export function Navbar({ variant = 'dashboard', onOpenMobileMenu }) {
       .then((res) => {
         if (active) setHealth(res);
       })
-      .catch(() => {
-        if (active) setHealth({ status: 'offline', database_ok: false });
+      .catch((error) => {
+        if (active) {
+          setHealth({
+            status: 'offline',
+            database_ok: false,
+            error: extractErrorMessage(error, 'Backend health check failed.'),
+          });
+        }
       });
 
     if (variant === 'dashboard') {
@@ -106,7 +112,12 @@ export function Navbar({ variant = 'dashboard', onOpenMobileMenu }) {
     );
   }
 
-  const backendOnline = health?.status === 'ok';
+  const backendStatusLabel =
+    health?.status === 'degraded'
+      ? 'Degraded'
+      : health?.status === 'offline'
+        ? 'Offline'
+        : 'Connected';
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
@@ -130,12 +141,20 @@ export function Navbar({ variant = 'dashboard', onOpenMobileMenu }) {
             </span>
           </Link>
 
-          <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 sm:inline-flex">
+          <div
+            className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 sm:inline-flex"
+            title={
+              health?.error ||
+              (health?.status === 'degraded'
+                ? 'The API responded, but the database is unavailable.'
+                : undefined)
+            }
+          >
             <Activity
-              className={`h-3.5 w-3.5 ${backendOnline ? 'text-emerald-600' : 'text-amber-500'}`}
+              className={`h-3.5 w-3.5 ${health?.status === 'ok' ? 'text-emerald-600' : 'text-amber-500'}`}
             />
             <span>
-              API: {health === null ? 'Checking...' : backendOnline ? 'Connected' : 'Offline'}
+              API: {health === null ? 'Checking...' : backendStatusLabel}
             </span>
           </div>
         </div>

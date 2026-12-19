@@ -73,11 +73,18 @@ export function Publishing() {
       .then((res) => {
         if (active) setHealth(res);
       })
-      .catch(() => {});
+      .catch((error) => {
+        if (active) {
+          toast.error(
+            extractErrorMessage(error, 'Backend health check failed.'),
+            'Backend status unavailable',
+          );
+        }
+      });
     return () => {
       active = false;
     };
-  }, [jobId]);
+  }, [jobId, toast]);
 
   // Refresh persisted KDP attempt result whenever job/submission state changes,
   // so a stale failure is replaced by the latest attempt's real outcome.

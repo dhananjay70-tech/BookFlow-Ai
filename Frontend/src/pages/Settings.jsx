@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Settings as SettingsIcon } from 'lucide-react';
 import { DashboardLayout } from '../components/DashboardLayout';
-import { checkHealth } from '../services/api';
+import { checkHealth, extractErrorMessage } from '../services/api';
 import { getSavedPreferences, savePreferences } from '../utils/formatters';
 import { useToast } from '../hooks/useToast';
 
@@ -25,15 +25,24 @@ export function Settings() {
   const toast = useToast();
   const [prefs, setPrefs] = useState(getSavedPreferences);
   const [health, setHealth] = useState(null);
+  const [healthError, setHealthError] = useState('');
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     let active = true;
     checkHealth()
       .then((res) => {
-        if (active) setHealth(res);
+        if (active) {
+          setHealth(res);
+          setHealthError('');
+        }
       })
-      .catch(() => {});
+      .catch((error) => {
+        if (active) {
+          setHealth(null);
+          setHealthError(extractErrorMessage(error, 'Backend health check failed.'));
+        }
+      });
     return () => {
       active = false;
     };
@@ -79,7 +88,7 @@ export function Settings() {
               {
                 label: 'API Server',
                 ok: health?.status === 'ok' || health?.status === 'degraded',
-                detail: health ? `v${health.version} • ${health.environment}` : 'Checking…',
+                detail: healthError || (health ? `v${health.version} • ${health.environment}` : 'Checking…'),
               },
               {
                 label: 'Database',
@@ -103,7 +112,7 @@ export function Settings() {
               >
                 <div>
                   <p className="text-sm font-medium text-slate-800">{item.label}</p>
-                  <p className="text-xs text-slate-500">{item.detail}</p>
+                  <p className="break-words text-xs text-slate-500">{item.detail}</p>
                 </div>
                 <CheckCircle2
                   className={`h-5 w-5 ${item.ok ? 'text-emerald-600' : 'text-slate-300'}`}
